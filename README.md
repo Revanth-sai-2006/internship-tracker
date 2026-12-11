@@ -2,7 +2,7 @@
 
 A MERN app that helps students track internship applications from wishlist to offer: every application, its status, stipend and deadline in one place.
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](internship-tracker/docs/screenshots/dashboard.png)
 
 ## Features
 
@@ -23,7 +23,7 @@ A MERN app that helps students track internship applications from wishlist to of
 ## Architecture
 
 ~~~
-internship-tracker-starter/
+internship-tracker/
 ├── client/                 # React frontend: dashboard, list, form
 ├── server/
 │   └── src/
@@ -61,13 +61,13 @@ Search input is regex-escaped, so terms like `c++` or `.*` are matched as plain 
 
 ~~~bash
 # 1. Backend
-cd server
+cd internship-tracker/server
 cp .env.example .env      # add your MongoDB URI
 npm install
 npm run dev               # http://localhost:5000/api/health
 
 # 2. Frontend (new terminal)
-cd client
+cd internship-tracker/client
 npm install
 npm run dev               # http://localhost:5173
 ~~~
@@ -76,11 +76,11 @@ npm run dev               # http://localhost:5173
 
 | Applications | Search and filter |
 | --- | --- |
-| ![Applications](docs/screenshots/applications.png) | ![Search and filter](docs/screenshots/filter-search.png) |
+| ![Applications](internship-tracker/docs/screenshots/applications.png) | ![Search and filter](internship-tracker/docs/screenshots/filter-search.png) |
 
 **Form validation**
 
-![Form validation](docs/screenshots/form%20validation.png)
+![Form validation](internship-tracker/docs/screenshots/form%20validation.png)
 
 ## Built with CodeZero (Code0)
 
@@ -88,16 +88,16 @@ I planned and built this project with CodeZero, its AI coding agent. Each part (
 
 **1. Building the REST API**: routes, controllers, validation and the stats endpoint.
 
-![Code0 building the API](docs/screenshots/code0-agent1.png)
+![Code0 building the API](internship-tracker/docs/screenshots/code0-agent1.png)
 
 **2. Code review and fixes**: PUT can no longer change status without history, search input is regex-escaped, and `/stats` also returns the upcoming applications.
 
-![Code0 review fixes](docs/screenshots/code0-agent2.png)
+![Code0 review fixes](internship-tracker/docs/screenshots/code0-agent2.png)
 
 **3. Cleaning up validation**: status is removed from PUT validation, since status changes only go through PATCH.
 
-![Code0 validation cleanup](docs/screenshots/code0-agent3.png)
+![Code0 validation cleanup](internship-tracker/docs/screenshots/code0-agent3.png)
 
 **4. Catching a missed fix**: the `/stats` route was still below `/:id`, so I asked the agent to move it and show me the final routes.
 
-![Code0 route order fix](docs/screenshots/code0-agent4.png)
+![Code0 route order fix](internship-tracker/docs/screenshots/code0-agent4.png)
