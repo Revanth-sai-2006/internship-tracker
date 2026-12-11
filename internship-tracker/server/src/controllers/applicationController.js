@@ -1,5 +1,10 @@
 import Application from "../models/Application.js";
 
+// Helper to escape special regex characters so user input is treated literally
+function escapeRegExp(string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // ---------- GET /api/applications ----------
 export async function getApplications(req, res, next) {
   try {
@@ -11,10 +16,11 @@ export async function getApplications(req, res, next) {
       filter.status = status;
     }
     if (search) {
-      // search on company or role, case-insensitive
+      // Escape special regex characters in search so input like "c++" or ".*"
+      // can't break the query; treat it as literal text.
       filter.$or = [
-        { company: { $regex: search, $options: "i" } },
-        { role: { $regex: search, $options: "i" } },
+        { company: { $regex: new RegExp(escapeRegExp(search)), $options: "i" } },
+        { role: { $regex: new RegExp(escapeRegExp(search)), $options: "i" } },
       ];
     }
 
@@ -89,10 +95,10 @@ export async function createApplication(req, res, next) {
 export async function updateApplication(req, res, next) {
   try {
     const { id } = req.params;
-    // expected full replace of mutable fields
+    // expected full replace of mutable fields (excluding _id and statusHistory)
     const payload = { ...req.body };
-    // statusHistory is managed via PATCH /status, so exclude it from PUT
-    delete payload.statusHistory;
+    delete payload.statusHistory; // status only changes via PATCH /:id/status
+    delete payload.status;
     delete payload._id;
 
     const application = await Application.findByIdAndUpdate(id, payload, {
@@ -172,13 +178,21 @@ export async function getApplicationStats(req, res, next) {
     const sevenDaysFromNow = new Date();
     sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
 
-    const upcomingDeadlines = await Application.countDocuments({
+    const upcomingApplications = await Application.find({
       deadline: { $gte: now, $lte: sevenDaysFromNow },
-    });
+    }).sort({ deadline: 1 }); // sort by deadline ascending
 
+    const upcomingCount = upcomingApplications.length;
+
+    // Return both the count and the list of applications
     res.json({
       statusCounts: countsMap,
-      upcomingDeadlines7Days: upcomingDeadlines,
+      upcomingDeadlines7Days: upcomingCount,
+      upcomingApplications: upcomingApplications.map((app) => ({
+        company: app.company,
+        role: app.role,
+        deadline: app.deadline,
+      })),
     });
   } catch (err) {
     next(err);

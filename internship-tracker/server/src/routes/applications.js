@@ -21,6 +21,7 @@ function handleValidationErrors(req, res, next) {
   next();
 }
 
+// Validation chain for POST /api/applications (status omitted - defaulted in controller)
 const createValidation = [
   check("company")
     .not()
@@ -56,12 +57,9 @@ const createValidation = [
       }
       return true;
     }),
-  check("status")
-    .optional()
-    .isIn(["Wishlist", "Applied", "Assessment", "Interview", "Offer", "Rejected"])
-    .withMessage("Invalid status"),
 ];
 
+// Validation for GET /api/applications (query params)
 const listQueryValidation = [
   query("status")
     .optional()
@@ -86,6 +84,7 @@ const paramIdValidation = [
     .withMessage("Invalid MongoDB ObjectId"),
 ];
 
+// Validation chain for PUT /api/applications/:id (status excluded - PUT never changes status)
 const updateValidation = [
   param("id")
     .not()
@@ -128,12 +127,9 @@ const updateValidation = [
       }
       return true;
     }),
-  check("status")
-    .optional()
-    .isIn(["Wishlist", "Applied", "Assessment", "Interview", "Offer", "Rejected"])
-    .withMessage("Invalid status"),
 ];
 
+// Validation for DELETE /api/applications/:id
 const deleteValidation = [
   param("id")
     .not()
