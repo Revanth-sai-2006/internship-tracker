@@ -154,11 +154,11 @@ const patchStatusValidation = [
 
 // ---------- Routes ----------
 router.get("/", listQueryValidation, handleValidationErrors, getApplications);
+router.get("/stats", getApplicationStats);
 router.get("/:id", paramIdValidation, handleValidationErrors, getApplicationById);
 router.post("/", createValidation, handleValidationErrors, createApplication);
 router.put("/:id", updateValidation, handleValidationErrors, updateApplication);
 router.delete("/:id", deleteValidation, handleValidationErrors, deleteApplication);
 router.patch("/:id/status", patchStatusValidation, handleValidationErrors, patchApplicationStatus);
-router.get("/stats", getApplicationStats);
 
 export default router;
